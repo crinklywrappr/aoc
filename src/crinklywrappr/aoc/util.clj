@@ -118,10 +118,19 @@
 (defn hamming-distance [s1 s2]
   (apply + (map (fn [c1 c2] (if (= c1 c2) 0 1)) s1 s2)))
 
-(defn freqs [f xs]
-  (persistent!
-   (reduce
-    (fn [a b]
-      (let [res (f b)]
-        (assoc! a res (inc (get a res 0)))))
-    (transient {}) xs)))
+(defn freqs
+  ([f]
+   (fn [rf]
+     (fn
+       ([] (rf))
+       ([result] (rf result))
+       ([result input]
+        (let [k (f input)]
+          (assoc result k (inc (get result k 0))))))))
+  ([f xs]
+   (persistent!
+    (reduce
+     (fn [a b]
+       (let [res (f b)]
+         (assoc! a res (inc (get a res 0)))))
+     (transient {}) xs))))
